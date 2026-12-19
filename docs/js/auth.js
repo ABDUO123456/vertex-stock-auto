@@ -20,10 +20,16 @@ function headers(session) {
 }
 
 async function request(path, options = {}, session) {
-  const response = await fetch(authUrl(path), {
-    ...options,
-    headers: { ...headers(session), ...(options.headers ?? {}) },
-  });
+  let response;
+  try {
+    response = await fetch(authUrl(path), {
+      ...options,
+      headers: { ...headers(session), ...(options.headers ?? {}) },
+    });
+  } catch (error) {
+    if (error instanceof TypeError) throw new Error('AUTH_NETWORK_ERROR');
+    throw error;
+  }
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
     const code = body.error_code || body.code || '';

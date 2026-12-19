@@ -70,6 +70,8 @@ form.addEventListener('submit', async (event) => {
   } catch (caught) {
     if (caught.message === 'CLOUD_NOT_CONFIGURED') {
       error.textContent = 'Cloud account setup is not configured.';
+    } else if (caught.message === 'AUTH_NETWORK_ERROR') {
+      error.textContent = t('authNetworkError');
     } else if (caught.message === 'RATE_LIMITED') {
       error.textContent = t('authRateLimited');
     } else if (caught.message === 'EMAIL_NOT_CONFIRMED') {
