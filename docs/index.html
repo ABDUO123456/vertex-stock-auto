@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b1118">
+    <meta name="description" content="Offline-first automotive salvage yard inventory and stock tracking.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="VertexStock">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./assets/apple-touch-icon.svg" sizes="180x180" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css">
+    <title>VertexStock Auto · Dashboard</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar" id="site-header"></header>
+      <main class="page-main">
+        <section class="summary-section" aria-labelledby="summary-heading">
+          <div class="section-heading">
+            <div><p class="eyebrow" data-i18n="yardOverview">نظرة عامة على الساحة</p><h1 id="summary-heading" data-i18n="stockStatus">حالة المخزون</h1></div>
+            <span class="connection-badge"><span></span><span data-i18n="offlineReady">جاهز دون اتصال</span></span>
+          </div>
+          <div class="stats-grid" aria-live="polite">
+            <article class="stat-card stat-total"><span class="stat-icon">▦</span><span class="stat-label" data-i18n="total">الإجمالي</span><strong id="count-total">0</strong></article>
+            <article class="stat-card stat-stock"><span class="stat-icon">✓</span><span class="stat-label" data-i18n="inStock">متوفر</span><strong id="count-stock">0</strong></article>
+            <article class="stat-card stat-reserved"><span class="stat-icon">◷</span><span class="stat-label" data-i18n="reserved">محجوز</span><strong id="count-reserved">0</strong></article>
+            <article class="stat-card stat-out"><span class="stat-icon">↗</span><span class="stat-label" data-i18n="checkedOut">مصروف</span><strong id="count-out">0</strong></article>
+          </div>
+        </section>
+        <section class="inventory-section dashboard-section" aria-labelledby="dashboard-content-heading">
+          <div class="inventory-title-row"><div><p class="eyebrow" data-i18n="stockRegister">سجل المخزون</p><h2 id="dashboard-content-heading" data-i18n="inventory">المخزون</h2></div><a class="primary-button add-button" href="./part-form.html">＋ <span data-i18n="addPart">إضافة قطعة</span></a></div>
+          <div id="dashboard-empty"></div>
+        </section>
+      </main>
+      <nav class="bottom-nav" id="site-nav" aria-label="Main navigation" data-i18n-aria-label="mainNavigation"></nav>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./js/dashboard.js"></script>
+  </body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b1118">
+    <meta name="description" content="Create or edit a part in the local automotive yard inventory.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="VertexStock">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./assets/apple-touch-icon.svg" sizes="180x180" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css">
+    <title>VertexStock Auto · Part record</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar" id="site-header"></header>
+      <main class="page-main">
+        <section class="page-card form-page-card">
+          <div class="page-heading"><a class="back-link" href="./inventory.html">← <span data-i18n="inventory">المخزون</span></a><p class="eyebrow" data-i18n="partRecord">بيانات القطعة</p><h1 id="part-form-title" data-i18n="newPart">قطعة جديدة</h1></div>
+          <form id="part-form" novalidate>
+            <div class="form-grid">
+              <label class="field full"><span data-i18n="partName">اسم القطعة</span><input id="part-name" name="name" required maxlength="120" autocomplete="off"></label>
+              <label class="field"><span data-i18n="category">الفئة</span><input id="part-category" name="category" maxlength="80"></label>
+              <label class="field"><span data-i18n="storageZone">موقع التخزين</span><input id="part-zone" name="storage_zone" required maxlength="120" autocomplete="off"></label>
+              <label class="field"><span data-i18n="carBrand">ماركة السيارة</span><input id="part-brand" name="car_brand" maxlength="80"></label>
+              <label class="field"><span data-i18n="carModel">طراز السيارة</span><input id="part-model" name="car_model" maxlength="100"></label>
+              <label class="field"><span data-i18n="yearRange">نطاق السنوات</span><input id="part-years" name="year_range" maxlength="40" inputmode="numeric"></label>
+              <label class="field"><span data-i18n="oemCode">رمز OEM</span><input id="part-oem" name="oem_code" maxlength="80" autocomplete="off"></label>
+              <label class="field"><span data-i18n="condition">الحالة الفنية</span><select id="part-condition" name="condition"><option value="original_used" data-i18n="originalUsed">أصلي مستعمل</option><option value="refurbished" data-i18n="refurbished">مجدّد</option><option value="tested" data-i18n="tested">مفحوص</option></select></label>
+              <label class="field full"><span data-i18n="vinNotes">ملاحظات VIN والتوافق</span><textarea id="part-vin" name="vin_notes" rows="3" maxlength="600"></textarea></label>
+            </div>
+            <section class="photo-section">
+              <div class="field-label-row"><span data-i18n="partPhotos">صور القطعة</span><span id="photo-count" class="muted">0 / 4</span></div>
+              <div id="photo-preview" class="photo-preview"></div>
+              <div class="photo-buttons">
+                <label class="secondary-button photo-pick"><span aria-hidden="true">▧</span><span data-i18n="gallery">المعرض</span><input id="photo-gallery" type="file" accept="image/*" hidden></label>
+                <label class="secondary-button photo-pick"><span aria-hidden="true">◎</span><span data-i18n="camera">الكاميرا</span><input id="photo-camera" type="file" accept="image/*" capture="environment" hidden></label>
+              </div>
+              <p class="helper-text" data-i18n="photoHelp">تُضغط الصور وتُحفظ على هذا الجهاز فقط.</p>
+            </section>
+            <div class="form-grid">
+              <label class="field"><span data-i18n="technician">اسم الفني</span><input id="part-technician" maxlength="100" autocomplete="name" required></label>
+              <label class="field"><span data-i18n="note">ملاحظة (اختياري)</span><textarea id="part-note" rows="2" maxlength="600"></textarea></label>
+            </div>
+            <p id="part-form-error" class="form-error" role="alert"></p>
+            <div class="form-footer"><button id="save-part" class="primary-button wide-button" type="submit" data-i18n="savePart">حفظ القطعة</button><a class="text-button" href="./inventory.html" data-i18n="cancel">إلغاء</a></div>
+          </form>
+        </section>
+      </main>
+      <nav class="bottom-nav" id="site-nav" aria-label="Main navigation" data-i18n-aria-label="mainNavigation"></nav>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./js/part-form.js"></script>
+  </body>
+</html>

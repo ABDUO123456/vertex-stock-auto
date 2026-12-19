@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b1118">
+    <meta name="description" content="Search and manage automotive salvage yard stock.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="VertexStock">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./assets/apple-touch-icon.svg" sizes="180x180" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css">
+    <title>VertexStock Auto · Inventory</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar" id="site-header"></header>
+      <main class="page-main">
+        <section class="inventory-section">
+          <div class="inventory-title-row">
+            <div><p class="eyebrow" data-i18n="stockRegister">سجل المخزون</p><h1 data-i18n="inventory">المخزون</h1></div>
+            <a id="add-part-button" class="primary-button add-button" href="./part-form.html">＋ <span data-i18n="addPart">إضافة قطعة</span></a>
+          </div>
+          <div class="filter-panel">
+            <label class="search-field">
+              <span class="sr-only" data-i18n="searchLabel">البحث في المخزون</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+              <input id="search-input" type="search" autocomplete="off" data-i18n-placeholder="searchHint" placeholder="ابحث بالاسم أو OEM أو VIN">
+            </label>
+            <label class="filter-select"><span class="sr-only" data-i18n="filterStatus">تصفية حسب الحالة</span><select id="status-filter">
+              <option value="" data-i18n="allStatuses">كل الحالات</option>
+              <option value="in_stock" data-i18n="inStock">متوفر</option>
+              <option value="reserved" data-i18n="reserved">محجوز</option>
+              <option value="checked_out" data-i18n="checkedOut">مصروف</option>
+            </select></label>
+            <label class="filter-select"><span class="sr-only" data-i18n="filterCondition">تصفية حسب الحالة الفنية</span><select id="condition-filter">
+              <option value="" data-i18n="allConditions">كل الحالات الفنية</option>
+              <option value="original_used" data-i18n="originalUsed">أصلي مستعمل</option>
+              <option value="refurbished" data-i18n="refurbished">مجدّد</option>
+              <option value="tested" data-i18n="tested">مفحوص</option>
+            </select></label>
+          </div>
+          <div id="parts-list" class="parts-list" aria-live="polite"><div class="loading-state" data-i18n="loading">جارٍ التحميل…</div></div>
+        </section>
+      </main>
+      <nav class="bottom-nav" id="site-nav" aria-label="Main navigation" data-i18n-aria-label="mainNavigation"></nav>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./js/inventory.js"></script>
+  </body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "VertexStock Auto",
+  "short_name": "VertexStock",
+  "description": "Offline-first automotive yard inventory and stock tracking.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1118",
+  "theme_color": "#0b1118",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

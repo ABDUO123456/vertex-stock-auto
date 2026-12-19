@@ -1,0 +1,99 @@
+import { SUPABASE_CONFIG } from './supabase-config.js';
+
+const SESSION_KEY = 'vertexstock-supabase-session';
+
+export function isCloudConfigured() {
+  return Boolean(SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey);
+}
+
+function authUrl(path) {
+  return `${SUPABASE_CONFIG.url.replace(/\/$/, '')}/auth/v1${path}`;
+}
+
+function headers(session) {
+  const result = {
+    apikey: SUPABASE_CONFIG.anonKey,
+    'Content-Type': 'application/json',
+  };
+  if (session?.access_token) result.Authorization = `Bearer ${session.access_token}`;
+  return result;
+}
+
+async function request(path, options = {}, session) {
+  const response = await fetch(authUrl(path), {
+    ...options,
+    headers: { ...headers(session), ...(options.headers ?? {}) },
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(body.msg || body.error_description || body.message || 'Authentication failed.');
+  }
+  return body;
+}
+
+export function getSession() {
+  try {
+    return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+  } catch {
+    return null;
+  }
+}
+
+export function saveSession(session) {
+  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+}
+
+export function clearSession() {
+  localStorage.removeItem(SESSION_KEY);
+}
+
+export async function signUp({ shopName, email, password }) {
+  if (!isCloudConfigured()) throw new Error('CLOUD_NOT_CONFIGURED');
+  const session = await request('/signup', {
+    method: 'POST',
+    body: JSON.stringify({
+      email: email.trim(),
+      password,
+      data: { shop_name: shopName.trim() },
+    }),
+  });
+  if (session.access_token) saveSession(session);
+  return session;
+}
+
+export async function signIn({ email, password }) {
+  if (!isCloudConfigured()) throw new Error('CLOUD_NOT_CONFIGURED');
+  const session = await request('/token?grant_type=password', {
+    method: 'POST',
+    body: JSON.stringify({ email: email.trim(), password }),
+  });
+  saveSession(session);
+  return session;
+}
+
+export async function validateSession() {
+  const session = getSession();
+  if (!session?.access_token) return null;
+  try {
+    await request('/user', { method: 'GET' }, session);
+    return session;
+  } catch {
+    // Keep a valid-looking cached session offline. Cloud requests will revalidate
+    // or report an authentication error when connectivity is restored.
+    return session;
+  }
+}
+
+export async function signOut() {
+  const session = getSession();
+  clearSession();
+  if (session?.access_token && isCloudConfigured()) {
+    await request('/logout', { method: 'POST' }, session).catch(() => {});
+  }
+}
+
+export function getShopName(session = getSession()) {
+  return session?.user?.user_metadata?.shop_name
+    || session?.user?.email
+    || '';
+}
