@@ -79,10 +79,16 @@ not implement online listings, a shopping cart, payment, or customer checkout.
 2. Open **SQL Editor**, paste [`supabase-setup.sql`](./supabase-setup.sql), and run it.
 3. In Supabase open **Project Settings → API** and copy the Project URL and public `anon` key.
 4. Paste those values into `js/supabase-config.js`.
-5. In Supabase open **Authentication → Providers** and enable Email.
+5. In Supabase open **Authentication → Providers → Email**, enable Email,
+   turn **Confirm email** off, and save. New accounts can then sign in without
+   an email verification step.
 6. Deploy the PWA again. The app requires sign-in and isolates each account's
    parts and movements.
 
 Use **Backups → Cloud sync** to upload the local inventory and movements and
 download the account copy. Internet is required for sign-in and synchronization;
 the PWA remains usable from local IndexedDB while offline.
+
+Existing users created before disabling confirmation may still be unconfirmed.
+Confirm those users manually in **Authentication → Users**; changing this
+setting does not necessarily confirm previously registered accounts.
