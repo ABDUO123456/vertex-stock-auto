@@ -42,22 +42,49 @@ form.addEventListener('submit', async (event) => {
   submit.textContent = t('loading');
   try {
     const shopName = document.querySelector('#shop-name').value.trim();
-    const email = document.querySelector('#email').value.trim();
+    const emailInput = document.querySelector('#email');
+    const email = emailInput.value.trim();
     const password = document.querySelector('#password').value;
     if (!email || !password || (mode === 'signup' && !shopName)) {
       throw new Error(t('required'));
     }
+    if (!emailInput.validity.valid) {
+      throw new Error(t('invalidEmail'));
+    }
+    if (mode === 'signup' && password.length < 6) {
+      throw new Error(t('passwordTooShort'));
+    }
     if (mode === 'signup') {
-      await signUp({ shopName, email, password });
+      const session = await signUp({ shopName, email, password });
+      if (!session.access_token) {
+        error.textContent = t('accountCreated');
+        submit.disabled = false;
+        submit.textContent = t('createAccount');
+        return;
+      }
     } else {
       await signIn({ email, password });
     }
     showToast(t(mode === 'signup' ? 'accountCreated' : 'signedIn'));
     location.replace('./index.html');
   } catch (caught) {
-    error.textContent = caught.message === 'CLOUD_NOT_CONFIGURED'
-      ? 'Cloud account setup is not configured.'
-      : caught.message;
+    if (caught.message === 'CLOUD_NOT_CONFIGURED') {
+      error.textContent = 'Cloud account setup is not configured.';
+    } else if (caught.message === 'RATE_LIMITED') {
+      error.textContent = t('authRateLimited');
+    } else if (caught.message === 'EMAIL_NOT_CONFIRMED') {
+      error.textContent = t('authEmailNotConfirmed');
+    } else if (caught.message === 'WEAK_PASSWORD') {
+      error.textContent = t('passwordTooShort');
+    } else if (caught.message === 'EMAIL_EXISTS') {
+      error.textContent = t('authEmailExists');
+    } else if (caught.message === 'INVALID_CREDENTIALS') {
+      error.textContent = t('authInvalidCredentials');
+    } else if (caught.message === 'AUTH_REQUEST_FAILED') {
+      error.textContent = t('authRequestFailed');
+    } else {
+      error.textContent = caught.message;
+    }
   } finally {
     submit.disabled = false;
     if (mode === 'login') submit.textContent = t('signIn');

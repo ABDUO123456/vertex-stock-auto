@@ -26,7 +26,25 @@ async function request(path, options = {}, session) {
   });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(body.msg || body.error_description || body.message || 'Authentication failed.');
+    const code = body.error_code || body.code || '';
+    const message = body.msg || body.error_description || body.message || '';
+    if (response.status === 429) {
+      throw new Error('RATE_LIMITED');
+    }
+    if (code === 'email_not_confirmed') {
+      throw new Error('EMAIL_NOT_CONFIRMED');
+    }
+    if (code === 'weak_password') {
+      throw new Error('WEAK_PASSWORD');
+    }
+    if (code === 'email_exists') {
+      throw new Error('EMAIL_EXISTS');
+    }
+    if (code === 'invalid_credentials' || (response.status === 400 && path.startsWith('/token?'))) {
+      throw new Error('INVALID_CREDENTIALS');
+    }
+    if (response.status === 400) throw new Error('AUTH_REQUEST_FAILED');
+    throw new Error(message || 'Authentication failed.');
   }
   return body;
 }
