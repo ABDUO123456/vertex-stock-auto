@@ -1,4 +1,4 @@
-import { getSession } from './auth.js';
+import { getSession, isCloudConfigured } from './auth.js';
 
 const DATABASE_NAME = 'vertexstock-auto';
 const DATABASE_VERSION = 1;
@@ -8,9 +8,40 @@ function activeAccountId() {
   return getSession()?.user?.id || '';
 }
 
+function requireAccount() {
+  const accountId = activeAccountId();
+  if (isCloudConfigured() && !accountId) throw new Error('AUTH_REQUIRED');
+  return accountId;
+}
+
 function accountRecord(record) {
   const accountId = activeAccountId();
   return accountId ? { ...record, account_id: accountId } : record;
+}
+
+function belongsToAccount(record, accountId = activeAccountId()) {
+  return accountId ? record.account_id === accountId : !record.account_id;
+}
+
+export async function claimUnassignedLocalData() {
+  const accountId = activeAccountId();
+  if (!accountId) return;
+  const db = await openDatabase();
+  const transaction = db.transaction(['parts', 'movements'], 'readwrite');
+  const done = transactionDone(transaction);
+  const partsStore = transaction.objectStore('parts');
+  const movementsStore = transaction.objectStore('movements');
+  const [parts, movements] = await Promise.all([
+    requestResult(partsStore.getAll()),
+    requestResult(movementsStore.getAll()),
+  ]);
+  for (const part of parts) {
+    if (!part.account_id) partsStore.put({ ...part, account_id: accountId });
+  }
+  for (const movement of movements) {
+    if (!movement.account_id) movementsStore.put({ ...movement, account_id: accountId });
+  }
+  await done;
 }
 
 export function openDatabase() {
@@ -71,33 +102,34 @@ function newId() {
 }
 
 export async function listParts() {
+  const accountId = requireAccount();
   const db = await openDatabase();
   const transaction = db.transaction('parts', 'readonly');
   const result = await requestResult(transaction.objectStore('parts').getAll());
-  const accountId = activeAccountId();
   return result
-    .filter((part) => !accountId || !part.account_id || part.account_id === accountId)
+    .filter((part) => belongsToAccount(part, accountId))
     .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
 }
 
 export async function getPart(id) {
+  const accountId = requireAccount();
   const db = await openDatabase();
   const part = await requestResult(db.transaction('parts', 'readonly').objectStore('parts').get(id));
-  const accountId = activeAccountId();
-  return accountId && part?.account_id && part.account_id !== accountId ? undefined : part;
+  return part && belongsToAccount(part, accountId) ? part : undefined;
 }
 
 export async function getMovements(partId) {
+  const accountId = requireAccount();
   const db = await openDatabase();
   const transaction = db.transaction('movements', 'readonly');
   const records = await requestResult(transaction.objectStore('movements').index('part_id').getAll(partId));
-  const accountId = activeAccountId();
   return records
-    .filter((movement) => !accountId || !movement.account_id || movement.account_id === accountId)
+    .filter((movement) => belongsToAccount(movement, accountId))
     .sort((a, b) => b.timestamp.localeCompare(a.timestamp));
 }
 
 export async function saveNewPart(part, technicianName, note = '') {
+  requireAccount();
   if (!technicianName.trim()) throw new Error('TECHNICIAN_REQUIRED');
   if (part.status !== 'in_stock') throw new Error('New parts must start in stock.');
   const now = new Date().toISOString();
@@ -118,12 +150,13 @@ export async function saveNewPart(part, technicianName, note = '') {
 }
 
 export async function updatePart(part, technicianName, note = '') {
+  requireAccount();
   const db = await openDatabase();
   const transaction = db.transaction(['parts', 'movements'], 'readwrite');
   const done = transactionDone(transaction);
   const parts = transaction.objectStore('parts');
   const current = await requestResult(parts.get(part.id));
-  if (!current) {
+  if (!current || !belongsToAccount(current)) {
     transaction.abort();
     await done.catch(() => {});
     throw new Error('This part no longer exists.');
@@ -158,13 +191,14 @@ export async function updatePart(part, technicianName, note = '') {
 }
 
 export async function recordMovement({ partId, action, technicianName, note, newLocation }) {
+  requireAccount();
   if (!technicianName.trim()) throw new Error('TECHNICIAN_REQUIRED');
   const db = await openDatabase();
   const transaction = db.transaction(['parts', 'movements'], 'readwrite');
   const done = transactionDone(transaction);
   const parts = transaction.objectStore('parts');
   const part = await requestResult(parts.get(partId));
-  if (!part) {
+  if (!part || !belongsToAccount(part)) {
     transaction.abort();
     await done.catch(() => {});
     throw new Error('This part no longer exists.');
@@ -210,15 +244,15 @@ export async function recordMovement({ partId, action, technicianName, note, new
 }
 
 export async function readBackup() {
+  const accountId = requireAccount();
   const db = await openDatabase();
   const transaction = db.transaction(['parts', 'movements'], 'readonly');
   const [parts, movements] = await Promise.all([
     requestResult(transaction.objectStore('parts').getAll()),
     requestResult(transaction.objectStore('movements').getAll()),
   ]);
-  const accountId = activeAccountId();
-  const filteredParts = accountId ? parts.filter((part) => !part.account_id || part.account_id === accountId) : parts;
-  const filteredMovements = accountId ? movements.filter((movement) => !movement.account_id || movement.account_id === accountId) : movements;
+  const filteredParts = parts.filter((part) => belongsToAccount(part, accountId));
+  const filteredMovements = movements.filter((movement) => belongsToAccount(movement, accountId));
   return {
     format: 'vertexstock-auto-backup',
     version: 1,
@@ -229,12 +263,12 @@ export async function readBackup() {
 }
 
 export async function replaceAllData(parts, movements) {
+  const accountId = requireAccount();
   const db = await openDatabase();
   const transaction = db.transaction(['parts', 'movements'], 'readwrite');
   const done = transactionDone(transaction);
   const partStore = transaction.objectStore('parts');
   const movementStore = transaction.objectStore('movements');
-  const accountId = activeAccountId();
   if (accountId) {
     const [existingParts, existingMovements] = await Promise.all([
       requestResult(partStore.getAll()),

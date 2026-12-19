@@ -1,7 +1,7 @@
 import { listParts } from './db.js';
 import { escapeHtml, initPage, showToast, t } from './shared.js';
 
-initPage('dashboard');
+await initPage('dashboard');
 loadDashboard();
 
 async function loadDashboard() {

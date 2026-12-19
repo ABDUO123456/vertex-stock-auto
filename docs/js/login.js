@@ -1,7 +1,8 @@
 import { initPage, showToast, t } from './shared.js';
-import { isCloudConfigured, signIn, signUp, validateSession } from './auth.js';
+import { getAuthSettings, isCloudConfigured, signIn, signUp, validateSession } from './auth.js';
+import { claimUnassignedLocalData } from './db.js';
 
-initPage('login');
+await initPage('login');
 
 const form = document.querySelector('#auth-form');
 const loginTab = document.querySelector('#login-tab');
@@ -12,6 +13,7 @@ const error = document.querySelector('#auth-error');
 let mode = 'login';
 
 if (await validateSession()) {
+  await claimUnassignedLocalData();
   location.replace('./index.html');
 }
 
@@ -19,6 +21,9 @@ if (!isCloudConfigured()) {
   document.querySelector('#cloud-status').textContent =
     'Configure Supabase in docs/js/supabase-config.js before using accounts.';
   submit.disabled = true;
+} else {
+  updateConfirmationStatus();
+  window.addEventListener('vertexstock-languagechange', updateConfirmationStatus);
 }
 
 loginTab.addEventListener('click', () => setMode('login'));
@@ -33,6 +38,19 @@ function setMode(nextMode) {
     mode === 'login' ? 'current-password' : 'new-password';
   submit.textContent = t(mode === 'login' ? 'signIn' : 'createAccount');
   error.textContent = '';
+}
+
+async function updateConfirmationStatus() {
+  const status = document.querySelector('#cloud-status');
+  try {
+    const settings = await getAuthSettings();
+    status.textContent = settings.mailer_autoconfirm === false
+      ? t('emailConfirmationEnabled')
+      : t('emailConfirmationDisabled');
+    status.classList.toggle('auth-status-warning', settings.mailer_autoconfirm === false);
+  } catch {
+    status.textContent = t('authSettingsUnavailable');
+  }
 }
 
 form.addEventListener('submit', async (event) => {
@@ -57,7 +75,7 @@ form.addEventListener('submit', async (event) => {
     if (mode === 'signup') {
       const session = await signUp({ shopName, email, password });
       if (!session.access_token) {
-        error.textContent = t('accountCreated');
+        error.textContent = t('accountCreatedNeedsConfirmation');
         submit.disabled = false;
         submit.textContent = t('createAccount');
         return;
@@ -65,6 +83,7 @@ form.addEventListener('submit', async (event) => {
     } else {
       await signIn({ email, password });
     }
+    await claimUnassignedLocalData();
     showToast(t(mode === 'signup' ? 'accountCreated' : 'signedIn'));
     location.replace('./index.html');
   } catch (caught) {

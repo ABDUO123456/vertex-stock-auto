@@ -92,3 +92,7 @@ the PWA remains usable from local IndexedDB while offline.
 Existing users created before disabling confirmation may still be unconfirmed.
 Confirm those users manually in **Authentication → Users**; changing this
 setting does not necessarily confirm previously registered accounts.
+
+The login screen reads Supabase's public Auth settings and shows whether email
+confirmation is still enabled. The app cannot change this project-level setting
+using the public client key.

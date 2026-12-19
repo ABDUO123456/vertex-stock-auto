@@ -1,7 +1,7 @@
 import { getPart, saveNewPart, updatePart } from './db.js';
 import { escapeHtml, initPage, newId, showToast, t } from './shared.js';
 
-initPage('inventory');
+await initPage('inventory');
 const form = document.querySelector('#part-form');
 const id = new URLSearchParams(location.search).get('id');
 let currentPart = null;

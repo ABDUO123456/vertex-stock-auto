@@ -34,6 +34,7 @@ async function request(path, options = {}, session) {
   if (!response.ok) {
     const code = body.error_code || body.code || '';
     const message = body.msg || body.error_description || body.message || '';
+    if (response.status === 401) throw new Error('AUTH_UNAUTHORIZED');
     if (response.status === 429) {
       throw new Error('RATE_LIMITED');
     }
@@ -85,6 +86,11 @@ export async function signUp({ shopName, email, password }) {
   return session;
 }
 
+export async function getAuthSettings() {
+  if (!isCloudConfigured()) throw new Error('CLOUD_NOT_CONFIGURED');
+  return request('/settings', { method: 'GET' });
+}
+
 export async function signIn({ email, password }) {
   if (!isCloudConfigured()) throw new Error('CLOUD_NOT_CONFIGURED');
   const session = await request('/token?grant_type=password', {
@@ -101,10 +107,22 @@ export async function validateSession() {
   try {
     await request('/user', { method: 'GET' }, session);
     return session;
-  } catch {
-    // Keep a valid-looking cached session offline. Cloud requests will revalidate
-    // or report an authentication error when connectivity is restored.
-    return session;
+  } catch (error) {
+    if (error.message === 'AUTH_NETWORK_ERROR') return session;
+    if (error.message === 'AUTH_UNAUTHORIZED' && session.refresh_token) {
+      try {
+        const refreshed = await request('/token?grant_type=refresh_token', {
+          method: 'POST',
+          body: JSON.stringify({ refresh_token: session.refresh_token }),
+        });
+        saveSession(refreshed);
+        return refreshed;
+      } catch (refreshError) {
+        if (refreshError.message === 'AUTH_NETWORK_ERROR') return session;
+      }
+    }
+    clearSession();
+    return null;
   }
 }
 

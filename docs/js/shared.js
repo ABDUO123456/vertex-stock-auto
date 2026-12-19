@@ -1,5 +1,6 @@
 import { translate } from './i18n.js';
-import { getSession, getShopName, isCloudConfigured, signOut } from './auth.js';
+import { getShopName, isCloudConfigured, signOut, validateSession } from './auth.js';
+import { claimUnassignedLocalData } from './db.js';
 
 const languageKey = 'vertexstock-language';
 const storedLanguage = localStorage.getItem(languageKey);
@@ -100,15 +101,16 @@ function renderShell(activePage) {
   }
 }
 
-export function initPage(activePage) {
+export async function initPage(activePage) {
   renderShell(activePage);
   applyLanguage();
   if (activePage !== 'login' && isCloudConfigured()) {
-    const session = getSession();
+    const session = await validateSession();
     if (!session) {
       location.replace('./login.html');
       return;
     }
+    await claimUnassignedLocalData();
     const accountButton = document.querySelector('#account-button');
     const accountShop = document.querySelector('#account-shop');
     if (accountButton && accountShop) {

@@ -4,7 +4,7 @@ import { escapeHtml, initPage, showToast, t } from './shared.js';
 import { isCloudConfigured } from './auth.js';
 import { syncCloud } from './cloud.js';
 
-initPage('backups');
+await initPage('backups');
 let selectedFile;
 
 document.querySelector('#export-json').addEventListener('click', () => exportData('json'));

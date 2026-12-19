@@ -1,7 +1,7 @@
 import { getPart, recordMovement } from './db.js';
 import { escapeHtml, initPage, showToast, t } from './shared.js';
 
-initPage('inventory');
+await initPage('inventory');
 const params = new URLSearchParams(location.search);
 const partId = params.get('id');
 const action = params.get('action');

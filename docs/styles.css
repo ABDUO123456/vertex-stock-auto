@@ -139,6 +139,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .auth-tab.active { color: #06131b; background: var(--cyan); }
 .auth-status { min-height: 18px; margin: 12px 0 0; color: var(--amber); font-size: 11px; line-height: 1.6; }
+.auth-status-warning { padding: 10px; border: 1px solid rgba(255,202,100,.22); border-radius: 10px; background: rgba(255,202,100,.06); }
 .auth-language { display: flex; justify-content: center; margin-top: 10px; }
 .language-select, .filter-select select {
   min-height: 42px;

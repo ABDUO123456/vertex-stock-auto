@@ -26,7 +26,8 @@ async function cloudRequest(path, options = {}) {
     throw new Error(body.message || body.details || `Cloud sync failed (${response.status}).`);
   }
   if (response.status === 204) return null;
-  return response.json();
+  const body = await response.text();
+  return body ? JSON.parse(body) : null;
 }
 
 export async function syncCloud() {
@@ -35,21 +36,8 @@ export async function syncCloud() {
   const shopId = session.user.id;
   const local = await readBackup();
 
-  await cloudRequest('/sync_shop', {
-    method: 'POST',
-    headers: { Prefer: 'resolution=merge-duplicates' },
-    body: JSON.stringify({
-      shop_id: shopId,
-      shop_name: session.user.user_metadata?.shop_name || session.user.email,
-      parts: local.parts.map((part) => ({ id: part.id, data: part })),
-      movements: local.movements.map((movement) => ({ id: movement.id, data: movement })),
-    }),
-  }).catch(async (error) => {
-    // The SQL RPC is the preferred path; this fallback supports direct table setup.
-    if (!String(error.message).includes('(404)')) throw error;
-    await upsertTableFallback('parts', local.parts, shopId);
-    await upsertTableFallback('movements', local.movements, shopId);
-  });
+  await upsertTableFallback('parts', local.parts, shopId);
+  await upsertTableFallback('movements', local.movements, shopId);
 
   const remoteParts = await cloudRequest(`/parts?shop_id=eq.${encodeURIComponent(shopId)}&select=id,data`);
   const remoteMovements = await cloudRequest(`/movements?shop_id=eq.${encodeURIComponent(shopId)}&select=id,data`);

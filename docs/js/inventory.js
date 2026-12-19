@@ -1,7 +1,7 @@
 import { listParts } from './db.js';
 import { escapeHtml, initPage, showToast, t } from './shared.js';
 
-initPage('inventory');
+await initPage('inventory');
 const list = document.querySelector('#parts-list');
 let parts = [];
 let inventoryError = '';

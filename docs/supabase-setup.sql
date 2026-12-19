@@ -25,12 +25,19 @@ alter table public.shops enable row level security;
 alter table public.parts enable row level security;
 alter table public.movements enable row level security;
 
+drop policy if exists "shops own row" on public.shops;
+drop policy if exists "parts own account" on public.parts;
+drop policy if exists "movements own account" on public.movements;
+
 create policy "shops own row" on public.shops
   for all using (id = auth.uid()) with check (id = auth.uid());
 create policy "parts own account" on public.parts
   for all using (shop_id = auth.uid()) with check (shop_id = auth.uid());
 create policy "movements own account" on public.movements
   for all using (shop_id = auth.uid()) with check (shop_id = auth.uid());
+
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.shops, public.parts, public.movements to authenticated;
 
 create or replace function public.ensure_shop()
 returns trigger language plpgsql security definer set search_path = public as $$
@@ -43,6 +50,13 @@ begin
   return new;
 end;
 $$;
+
+insert into public.shops(id, name)
+select id, coalesce(raw_user_meta_data->>'shop_name', email)
+from auth.users
+on conflict (id) do update set
+  name = excluded.name,
+  updated_at = now();
 
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
