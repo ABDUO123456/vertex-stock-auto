@@ -23,6 +23,7 @@ async function cloudRequest(path, options = {}) {
   });
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
+    if (response.status === 404) throw new Error('CLOUD_TABLES_MISSING');
     throw new Error(body.message || body.details || `Cloud sync failed (${response.status}).`);
   }
   if (response.status === 204) return null;
@@ -36,15 +37,30 @@ export async function syncCloud() {
   const shopId = session.user.id;
   const local = await readBackup();
 
-  await upsertTableFallback('parts', local.parts, shopId);
-  await upsertTableFallback('movements', local.movements, shopId);
-
   const remoteParts = await cloudRequest(`/parts?shop_id=eq.${encodeURIComponent(shopId)}&select=id,data`);
   const remoteMovements = await cloudRequest(`/movements?shop_id=eq.${encodeURIComponent(shopId)}&select=id,data`);
-  await replaceAllData(
+  const parts = mergeRecords(
+    local.parts,
     remoteParts.map((row) => row.data),
-    remoteMovements.map((row) => row.data),
+    (part) => Date.parse(part.updated_at) || 0,
   );
+  const movements = mergeRecords(
+    local.movements,
+    remoteMovements.map((row) => row.data),
+    (movement) => Date.parse(movement.timestamp) || 0,
+  );
+  await upsertTableFallback('parts', parts, shopId);
+  await upsertTableFallback('movements', movements, shopId);
+  await replaceAllData(parts, movements);
+}
+
+function mergeRecords(localRecords, remoteRecords, timestamp) {
+  const merged = new Map(remoteRecords.map((record) => [record.id, record]));
+  for (const local of localRecords) {
+    const remote = merged.get(local.id);
+    if (!remote || timestamp(local) >= timestamp(remote)) merged.set(local.id, local);
+  }
+  return [...merged.values()];
 }
 
 async function upsertTableFallback(table, records, shopId) {

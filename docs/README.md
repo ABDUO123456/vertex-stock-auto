@@ -85,9 +85,11 @@ not implement online listings, a shopping cart, payment, or customer checkout.
 6. Deploy the PWA again. The app requires sign-in and isolates each account's
    parts and movements.
 
-Use **Backups → Cloud sync** to upload the local inventory and movements and
-download the account copy. Internet is required for sign-in and synchronization;
-the PWA remains usable from local IndexedDB while offline.
+After the SQL setup and email-confirmation setting are configured, each signed-in
+page synchronizes on opening, when connectivity returns, and after local inventory
+changes. **Backups → Cloud sync** remains available for a manual refresh.
+Internet is required for synchronization; the PWA remains usable from local
+IndexedDB while offline.
 
 Existing users created before disabling confirmation may still be unconfirmed.
 Confirm those users manually in **Authentication → Users**; changing this

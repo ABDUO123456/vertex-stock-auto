@@ -36,7 +36,14 @@ async function request(path, options = {}, session) {
     const message = body.msg || body.error_description || body.message || '';
     if (response.status === 401) throw new Error('AUTH_UNAUTHORIZED');
     if (response.status === 429) {
-      throw new Error('RATE_LIMITED');
+      const retryAfter = Number(
+        response.headers.get('Retry-After') || body.retry_after || body.retryAfter,
+      );
+      const error = new Error('RATE_LIMITED');
+      if (Number.isFinite(retryAfter) && retryAfter > 0) {
+        error.retryAfterSeconds = Math.ceil(retryAfter);
+      }
+      throw error;
     }
     if (code === 'email_not_confirmed') {
       throw new Error('EMAIL_NOT_CONFIRMED');

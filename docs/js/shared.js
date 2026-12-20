@@ -1,10 +1,14 @@
 import { translate } from './i18n.js';
 import { getShopName, isCloudConfigured, signOut, validateSession } from './auth.js';
 import { claimUnassignedLocalData } from './db.js';
+import { syncCloud } from './cloud.js';
 
 const languageKey = 'vertexstock-language';
 const storedLanguage = localStorage.getItem(languageKey);
 let language = ['ar', 'fr', 'en'].includes(storedLanguage) ? storedLanguage : 'ar';
+let cloudSyncTimer;
+let cloudSyncPromise;
+let cloudSyncPending = false;
 
 export function t(key) {
   return translate(language, key);
@@ -45,6 +49,31 @@ export function showToast(message) {
   toast.classList.add('visible');
   clearTimeout(showToast.timer);
   showToast.timer = setTimeout(() => toast.classList.remove('visible'), 2800);
+}
+
+async function syncAccountData() {
+  if (cloudSyncPromise) {
+    cloudSyncPending = true;
+    return cloudSyncPromise;
+  }
+  cloudSyncPromise = (async () => {
+    do {
+      cloudSyncPending = false;
+      try {
+        await syncCloud();
+      } catch (error) {
+        const message = error.message === 'CLOUD_TABLES_MISSING'
+          ? t('cloudSetupRequired')
+          : `${t('cloudSyncUnavailable')} ${error.message}`;
+        showToast(message);
+      }
+    } while (cloudSyncPending);
+  })();
+  try {
+    await cloudSyncPromise;
+  } finally {
+    cloudSyncPromise = undefined;
+  }
 }
 
 export function applyLanguage() {
@@ -111,6 +140,13 @@ export async function initPage(activePage) {
       return;
     }
     await claimUnassignedLocalData();
+    window.addEventListener('vertexstock-localdata-changed', () => {
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(syncAccountData, 350);
+    });
+    window.addEventListener('focus', syncAccountData);
+    window.addEventListener('online', syncAccountData);
+    await syncAccountData();
     const accountButton = document.querySelector('#account-button');
     const accountShop = document.querySelector('#account-shop');
     if (accountButton && accountShop) {

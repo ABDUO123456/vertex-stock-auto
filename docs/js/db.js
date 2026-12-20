@@ -23,6 +23,12 @@ function belongsToAccount(record, accountId = activeAccountId()) {
   return accountId ? record.account_id === accountId : !record.account_id;
 }
 
+function notifyLocalDataChanged() {
+  if (activeAccountId() && typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('vertexstock-localdata-changed'));
+  }
+}
+
 export async function claimUnassignedLocalData() {
   const accountId = activeAccountId();
   if (!accountId) return;
@@ -188,6 +194,7 @@ export async function updatePart(part, technicianName, note = '') {
     }));
   }
   await done;
+  notifyLocalDataChanged();
 }
 
 export async function recordMovement({ partId, action, technicianName, note, newLocation }) {
@@ -241,6 +248,7 @@ export async function recordMovement({ partId, action, technicianName, note, new
     note: note.trim(),
   }));
   await done;
+  notifyLocalDataChanged();
 }
 
 export async function readBackup() {
@@ -295,4 +303,5 @@ async function writeRecords(records) {
   const done = transactionDone(transaction);
   for (const [store, action, value] of records) transaction.objectStore(store)[action](value);
   await done;
+  notifyLocalDataChanged();
 }

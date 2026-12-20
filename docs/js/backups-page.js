@@ -50,6 +50,7 @@ async function applyImport() {
   button.disabled = true;
   try {
     await importBackup(file);
+    window.dispatchEvent(new CustomEvent('vertexstock-localdata-changed'));
     document.querySelector('#import-confirmation').hidden = true;
     setMessage(t('backupImported'));
   } catch (error) {
@@ -83,7 +84,9 @@ async function runCloudSync() {
     await syncCloud();
     setMessage(t('syncComplete'));
   } catch (error) {
-    setMessage(`${t('syncFailed')} ${error.message}`, true);
+    setMessage(error.message === 'CLOUD_TABLES_MISSING'
+      ? t('cloudSetupRequired')
+      : `${t('syncFailed')} ${error.message}`, true);
   } finally {
     button.disabled = false;
   }

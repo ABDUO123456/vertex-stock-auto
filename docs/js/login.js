@@ -92,7 +92,9 @@ form.addEventListener('submit', async (event) => {
     } else if (caught.message === 'AUTH_NETWORK_ERROR') {
       error.textContent = t('authNetworkError');
     } else if (caught.message === 'RATE_LIMITED') {
-      error.textContent = t('authRateLimited');
+      error.textContent = caught.retryAfterSeconds
+        ? t('authRateLimitedWithSeconds').replace('{seconds}', String(caught.retryAfterSeconds))
+        : t('authRateLimited');
     } else if (caught.message === 'EMAIL_NOT_CONFIRMED') {
       error.textContent = t('authEmailNotConfirmed');
     } else if (caught.message === 'WEAK_PASSWORD') {
