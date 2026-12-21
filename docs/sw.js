@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vertexstock-auto-v11';
+const CACHE_NAME = 'vertexstock-auto-v12';
 const APP_SHELL = [
   './',
   './index.html',

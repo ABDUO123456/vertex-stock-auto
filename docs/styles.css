@@ -30,11 +30,13 @@ html {
 body {
   min-width: 320px;
   min-height: 100vh;
+  min-height: 100svh;
   margin: 0;
   color: var(--text);
   background:
     radial-gradient(ellipse at 95% -10%, rgba(0, 212, 255, .09), transparent 34rem),
     var(--bg);
+  -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -49,6 +51,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .app-shell {
   width: min(100%, 980px);
   min-height: 100vh;
+  min-height: 100svh;
   margin: 0 auto;
   padding: calc(12px + var(--safe-top)) 18px calc(88px + var(--safe-bottom));
 }
@@ -100,18 +103,24 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .auth-page {
   min-height: 100vh;
+  min-height: 100svh;
   min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: calc(18px + var(--safe-top)) 16px calc(18px + var(--safe-bottom));
+  background:
+    radial-gradient(ellipse at 50% 12%, rgba(0, 212, 255, .12), transparent 24rem),
+    radial-gradient(ellipse at 8% 82%, rgba(0, 212, 255, .055), transparent 20rem);
 }
 .auth-card {
   width: min(100%, 430px);
-  padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: linear-gradient(150deg, rgba(20,32,43,.98), rgba(14,23,32,.98));
-  box-shadow: 0 24px 80px rgba(0,0,0,.28);
+  padding: 24px;
+  border: 1px solid rgba(89, 134, 158, .3);
+  border-radius: 26px;
+  background: linear-gradient(150deg, rgba(20,32,43,.97), rgba(14,23,32,.97));
+  box-shadow: 0 28px 90px rgba(0,0,0,.38), inset 0 1px rgba(255,255,255,.025);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
 }
 .auth-brand { display: flex; align-items: center; gap: 11px; margin-bottom: 28px; }
 .auth-brand strong, .auth-brand small { display: block; }
@@ -151,8 +160,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .language-select { max-width: 116px; padding: 0 10px; }
 .icon-button {
   display: inline-grid;
-  width: 43px;
-  height: 43px;
+  width: 46px;
+  height: 46px;
   flex: 0 0 auto;
   place-items: center;
   border: 1px solid var(--line);
@@ -364,29 +373,81 @@ html[dir="ltr"] .part-card-text, html[dir="ltr"] .part-zone { text-align: left; 
 }
 
 @media (max-width: 600px) {
-  .app-shell { padding-inline: 14px; }
-  .topbar { margin-bottom: 13px; }
+  .app-shell {
+    width: 100%;
+    padding: calc(10px + var(--safe-top)) 16px calc(92px + var(--safe-bottom));
+  }
+  .topbar { min-height: 54px; margin-bottom: 12px; }
+  .brand { gap: 9px; }
+  .brand-mark { width: 40px; height: 40px; border-radius: 13px; }
+  .header-actions { gap: 6px; }
+  .account-button { min-height: 46px; max-width: 138px; }
+  .icon-button { width: 46px; height: 46px; }
   .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-  .stat-card { min-height: 92px; padding: 11px 13px; }
+  .stat-card { min-height: 100px; padding: 14px; border-radius: 18px; }
   .stat-card strong { font-size: 24px; }
+  .stat-label { font-size: 12px; }
   .filter-panel { grid-template-columns: 1fr 1fr; }
   .search-field { grid-column: 1 / -1; }
   .parts-list { grid-template-columns: 1fr; }
-  .part-card { padding: 12px; }
+  .part-card { padding: 14px; border-radius: 18px; }
   .part-thumb { width: 59px; height: 59px; }
-  .section-heading { align-items: flex-end; }
+  .section-heading { align-items: flex-start; }
   .connection-badge { padding: 6px 8px; font-size: 9px; }
   .inventory-title-row { align-items: center; }
-  .page-card { padding: 16px; }
+  .add-button { min-height: 48px; }
+  .page-card { margin: 5px auto 18px; padding: 19px; border-radius: 22px; }
   .dashboard-link-card { align-items: flex-start; flex-direction: column; }
+  .bottom-nav {
+    right: auto;
+    left: 50%;
+    width: min(100%, 520px);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 8px 12px calc(8px + var(--safe-bottom));
+    transform: translateX(-50%);
+    border: 1px solid rgba(145,163,177,.16);
+    border-bottom: 0;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -12px 35px rgba(0,0,0,.24);
+  }
+  .nav-item {
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+    gap: 4px;
+    padding: 5px 4px;
+    border-radius: 13px;
+    font-size: 11px;
+  }
+  .nav-item > span:first-child { font-size: 19px; }
+  .form-grid { grid-template-columns: 1fr; gap: 0; }
+  .field { gap: 8px; margin-bottom: 14px; font-size: 13px; }
+  .field input, .field select, .field textarea {
+    min-height: 50px;
+    padding: 12px 13px;
+    border-radius: 14px;
+    font-size: 16px;
+  }
+  .field textarea { min-height: 100px; }
+  .wide-button { min-height: 52px; }
+  .detail-actions > * { min-height: 50px; }
+  .auth-page { place-items: center; padding-inline: 16px; }
+  .auth-card { padding: 23px 19px; border-radius: 25px; }
+  .auth-brand { margin-bottom: 30px; }
 }
 
 @media (max-width: 370px) {
-  .app-shell { padding-inline: 11px; }
+  .app-shell { padding-inline: 12px; }
   .brand strong { font-size: 14px; }
   .brand-mark { width: 39px; height: 39px; }
   .language-select { max-width: 99px; font-size: 12px; }
   .add-button { padding-inline: 9px; font-size: 11px; }
+  .auth-page { padding-inline: 12px; }
+  .auth-card { padding-inline: 16px; }
+  .stat-card { padding: 12px; }
+  .nav-item { font-size: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
