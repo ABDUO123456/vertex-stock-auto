@@ -136,7 +136,6 @@ export async function getMovements(partId) {
 
 export async function saveNewPart(part, technicianName, note = '') {
   requireAccount();
-  if (!technicianName.trim()) throw new Error('TECHNICIAN_REQUIRED');
   if (part.status !== 'in_stock') throw new Error('New parts must start in stock.');
   const now = new Date().toISOString();
   const movement = {
@@ -175,11 +174,6 @@ export async function updatePart(part, technicianName, note = '') {
   };
   parts.put(accountRecord(updated));
   if (current.storage_zone !== updated.storage_zone) {
-    if (!technicianName.trim()) {
-      transaction.abort();
-      await done.catch(() => {});
-      throw new Error('TECHNICIAN_REQUIRED');
-    }
     transaction.objectStore('movements').put(accountRecord({
       id: newId(),
       part_id: current.id,
@@ -199,7 +193,6 @@ export async function updatePart(part, technicianName, note = '') {
 
 export async function recordMovement({ partId, action, technicianName, note, newLocation }) {
   requireAccount();
-  if (!technicianName.trim()) throw new Error('TECHNICIAN_REQUIRED');
   const db = await openDatabase();
   const transaction = db.transaction(['parts', 'movements'], 'readwrite');
   const done = transactionDone(transaction);
@@ -227,7 +220,6 @@ export async function recordMovement({ partId, action, technicianName, note, new
     newStatus = 'in_stock';
   } else if (action === 'location_transfer') {
     location = newLocation?.trim() ?? '';
-    if (!location) throw new Error('LOCATION_REQUIRED');
     if (location === part.storage_zone) throw new Error('Choose a different storage zone.');
   } else {
     throw new Error(`Unsupported stock movement: ${action}`);

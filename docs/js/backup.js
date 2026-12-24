@@ -62,7 +62,7 @@ function validateRecords(parts, movements) {
   const normalizedParts = parts.map((part) => {
     if (!part || typeof part !== 'object') throw new Error('Invalid part record.');
     const record = Object.fromEntries(PART_FIELDS.map((field) => [field, part[field]]));
-    for (const field of ['id', 'name', 'storage_zone', 'created_at', 'updated_at']) {
+    for (const field of ['id', 'created_at', 'updated_at']) {
       if (typeof record[field] !== 'string' || record[field].trim() === '') {
         throw new Error(`Part is missing ${field}.`);
       }
@@ -84,7 +84,7 @@ function validateRecords(parts, movements) {
   const normalizedMovements = movements.map((movement) => {
     if (!movement || typeof movement !== 'object') throw new Error('Invalid movement record.');
     const record = Object.fromEntries(MOVEMENT_FIELDS.map((field) => [field, movement[field]]));
-    for (const field of ['id', 'part_id', 'action', 'timestamp', 'new_status', 'technician_name']) {
+    for (const field of ['id', 'part_id', 'action', 'timestamp', 'new_status']) {
       if (typeof record[field] !== 'string' || record[field].trim() === '') {
         throw new Error(`Movement is missing ${field}.`);
       }

@@ -24,7 +24,6 @@ function updateText() {
   document.querySelector('#movement-page-title').textContent = t(labelKey ?? 'stockMovement');
   document.querySelector('#movement-action-label').textContent = t(labelKey ?? 'stockMovement');
   document.querySelector('#movement-location-field').classList.toggle('hidden', action !== 'location_transfer');
-  document.querySelector('#movement-location').required = action === 'location_transfer';
 }
 
 async function loadPart() {
@@ -42,7 +41,7 @@ async function loadPart() {
       return;
     }
     document.querySelector('#movement-part-summary').innerHTML =
-      `<strong>${escapeHtml(part.name)}</strong><span>${escapeHtml(part.storage_zone)} · ${escapeHtml(statusTranslation(part.status))}</span>`;
+      `<strong>${escapeHtml(part.name || t('partUnnamed'))}</strong><span>${escapeHtml(part.storage_zone || t('locationNotSet'))} · ${escapeHtml(statusTranslation(part.status))}</span>`;
   } catch (problem) {
     error.textContent = problem.message;
     document.querySelector('#submit-movement').disabled = true;
@@ -67,9 +66,7 @@ async function submitMovement(event) {
     showToast(t('movementSaved'));
     location.assign(`./part.html?id=${encodeURIComponent(partId)}`);
   } catch (problem) {
-    if (problem.message === 'TECHNICIAN_REQUIRED') error.textContent = t('technicianRequired');
-    else if (problem.message === 'LOCATION_REQUIRED') error.textContent = t('locationRequired');
-    else error.textContent = problem.message;
+    error.textContent = problem.message;
     button.disabled = false;
   }
 }

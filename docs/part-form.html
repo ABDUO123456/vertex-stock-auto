@@ -22,9 +22,9 @@
           <div class="page-heading"><a class="back-link" href="./inventory.html">← <span data-i18n="inventory">المخزون</span></a><p class="eyebrow" data-i18n="partRecord">بيانات القطعة</p><h1 id="part-form-title" data-i18n="newPart">قطعة جديدة</h1></div>
           <form id="part-form" novalidate>
             <div class="form-grid">
-              <label class="field full"><span data-i18n="partName">اسم القطعة</span><input id="part-name" name="name" required maxlength="120" autocomplete="off"></label>
+              <label class="field full"><span data-i18n="partName">اسم القطعة</span><input id="part-name" name="name" maxlength="120" autocomplete="off"></label>
               <label class="field"><span data-i18n="category">الفئة</span><input id="part-category" name="category" maxlength="80"></label>
-              <label class="field"><span data-i18n="storageZone">موقع التخزين</span><input id="part-zone" name="storage_zone" required maxlength="120" autocomplete="off"></label>
+              <label class="field"><span data-i18n="storageZone">موقع التخزين</span><input id="part-zone" name="storage_zone" maxlength="120" autocomplete="off"></label>
               <label class="field"><span data-i18n="carBrand">ماركة السيارة</span><input id="part-brand" name="car_brand" maxlength="80"></label>
               <label class="field"><span data-i18n="carModel">طراز السيارة</span><input id="part-model" name="car_model" maxlength="100"></label>
               <label class="field"><span data-i18n="yearRange">نطاق السنوات</span><input id="part-years" name="year_range" maxlength="40" inputmode="numeric"></label>
@@ -42,7 +42,7 @@
               <p class="helper-text" data-i18n="photoHelp">تُضغط الصور وتُحفظ على هذا الجهاز فقط.</p>
             </section>
             <div class="form-grid">
-              <label class="field"><span data-i18n="technician">اسم الفني</span><input id="part-technician" maxlength="100" autocomplete="name" required></label>
+              <label class="field"><span data-i18n="technician">اسم الفني</span><input id="part-technician" maxlength="100" autocomplete="name"></label>
               <label class="field"><span data-i18n="note">ملاحظة (اختياري)</span><textarea id="part-note" rows="2" maxlength="600"></textarea></label>
             </div>
             <p id="part-form-error" class="form-error" role="alert"></p>

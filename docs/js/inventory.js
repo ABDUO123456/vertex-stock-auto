@@ -73,6 +73,7 @@ function render() {
 function renderPartCard(part) {
   const photo = part.photos?.[0];
   const statusLabel = statusTranslation(part.status);
+  const partName = part.name || t('partUnnamed');
   const action = part.status === 'checked_out' || part.status === 'reserved'
     ? 'check_in' : 'check_out';
   const actionLabel = action === 'check_in' ? t('checkInAction') : t('checkOutAction');
@@ -80,11 +81,11 @@ function renderPartCard(part) {
     ? `<img src="${escapeHtml(photo)}" alt="" loading="lazy">`
     : '<span aria-hidden="true">⚙</span>';
   return `<article class="part-card">
-    <div class="part-card-main" data-open-part="${escapeHtml(part.id)}" tabindex="0" role="link" aria-label="${escapeHtml(part.name)}">
+    <div class="part-card-main" data-open-part="${escapeHtml(part.id)}" tabindex="0" role="link" aria-label="${escapeHtml(partName)}">
       <div class="part-thumb">${image}</div>
-      <div class="part-card-text"><h3>${escapeHtml(part.name)}</h3>
+      <div class="part-card-text"><h3>${escapeHtml(partName)}</h3>
         <p class="part-card-sub">${escapeHtml([part.car_brand, part.car_model, part.oem_code].filter(Boolean).join(' · ') || part.category || t('noPhoto'))}</p>
-        <p class="part-zone">${escapeHtml(part.storage_zone)}</p>
+        <p class="part-zone">${escapeHtml(part.storage_zone || t('locationNotSet'))}</p>
       </div>
     </div>
     <div class="part-card-bottom"><span class="status-pill status-${escapeHtml(part.status)}">${escapeHtml(statusLabel)}</span>

@@ -52,7 +52,7 @@ function render(part, movements) {
     ['updated', formatDate(part.updated_at)],
   ].filter(([, value]) => value);
   content.innerHTML = `
-    <div class="page-heading"><a class="back-link" href="./inventory.html">← ${escapeHtml(t('inventory'))}</a><p class="eyebrow">${escapeHtml(t('partRecord'))}</p><h1>${escapeHtml(part.name)}</h1><p class="subheading">${escapeHtml([part.car_brand, part.car_model, part.oem_code].filter(Boolean).join(' · '))}</p></div>
+    <div class="page-heading"><a class="back-link" href="./inventory.html">← ${escapeHtml(t('inventory'))}</a><p class="eyebrow">${escapeHtml(t('partRecord'))}</p><h1>${escapeHtml(part.name || t('partUnnamed'))}</h1><p class="subheading">${escapeHtml([part.car_brand, part.car_model, part.oem_code].filter(Boolean).join(' · '))}</p></div>
     ${part.photos?.length ? `<div class="detail-photos">${part.photos.map((photo) => `<img class="detail-photo" src="${escapeHtml(photo)}" alt="${escapeHtml(part.name)}">`).join('')}</div>` : ''}
     <div class="detail-hero"><span class="status-pill status-${escapeHtml(part.status)}">${escapeHtml(statusTranslation(part.status))}</span><a class="secondary-button" href="./part-form.html?id=${encodeURIComponent(part.id)}">${escapeHtml(t('editPart'))}</a></div>
     <div class="details-grid">${details.map(([key, value]) => `<div class="detail-cell"><span>${escapeHtml(t(key))}</span><strong>${escapeHtml(value)}</strong></div>`).join('')}</div>
@@ -73,7 +73,7 @@ function renderMovement(movement) {
   const location = movement.previous_location !== movement.new_location
     ? `${movement.previous_location ? `${t('from')} ${movement.previous_location}` : ''} → ${t('to')} ${movement.new_location}`
     : '';
-  const meta = [status, location, `${t('technicianBy')}: ${movement.technician_name}`].filter(Boolean).join(' · ');
+  const meta = [status, location, `${t('technicianBy')}: ${movement.technician_name || t('notSpecified')}`].filter(Boolean).join(' · ');
   return `<article class="movement-item"><div class="movement-head"><strong>${escapeHtml(t(actionKey))}</strong><time>${escapeHtml(formatDate(movement.timestamp))}</time></div><p class="movement-meta">${escapeHtml(meta)}</p>${movement.note ? `<p class="movement-note">${escapeHtml(movement.note)}</p>` : ''}</article>`;
 }
 

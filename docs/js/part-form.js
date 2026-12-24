@@ -142,10 +142,6 @@ async function save(event) {
   showFormError('');
   if (!form.reportValidity()) return;
   const technician = document.querySelector('#part-technician').value.trim();
-  if (!technician) {
-    showFormError(t('technicianRequired'));
-    return;
-  }
   const now = new Date().toISOString();
   const part = {
     id: currentPart?.id ?? newId('part'),
@@ -171,7 +167,7 @@ async function save(event) {
     showToast(t('partSaved'));
     location.assign(`./part.html?id=${encodeURIComponent(part.id)}`);
   } catch (error) {
-    showFormError(error.message === 'TECHNICIAN_REQUIRED' ? t('technicianRequired') : error.message);
+    showFormError(error.message);
     button.disabled = false;
   }
 }
